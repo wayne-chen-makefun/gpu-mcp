@@ -1,0 +1,4 @@
+mcp>=1.2
+pyyaml>=6
+# Kaggle 後端需要（憑證走 ~/.kaggle/kaggle.json，勿寫進程式碼）
+kaggle>=1.6

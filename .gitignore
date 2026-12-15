@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+kaggle.json
+.env
+.env.*
+!.env.example
+*.npz
+*.pt
+checkpoint*
+quota-ledger.json
+examples/stock-prediction/

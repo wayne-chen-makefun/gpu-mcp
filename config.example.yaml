@@ -1,0 +1,55 @@
+# 複製到 ~/.gpu-mcp/config.yaml 後修改（或用 GPU_MCP_CONFIG 指定路徑）
+workspace: ~/.gpu-mcp
+# 預設全自動鏈：提交後不需人工，額度用完自動切換續訓。
+# Colab 用官方 google-colab-cli 全自動（一次性 OAuth 需本人登入）。
+backend_order: [kaggle, colab, modal, lightning, local]
+
+kaggle:
+  enabled: true
+  username: ""                 # 留空從 ~/.kaggle/kaggle.json 讀
+  accelerator: NvidiaTeslaT4   # 免費 GPU：T4 x2（P100 已於 2026-09 退役）
+  weekly_gpu_hours: 30         # 官方約 30h/週浮動，本地估算上限
+  private_kernel: true
+  enable_internet: false
+
+modal:
+  enabled: true
+  gpu: T4                      # Starter $30/月免費 credit，T4 約 $0.59/hr ≈ 50h/月
+  packages: [torch]            # 訓練 image 要裝的套件
+  timeout_seconds: 86400
+
+lightning:
+  enabled: true
+  teamspace: ""                # 必填：owner/teamspace（註冊後在 Lightning 後台看）
+  machine: T4                  # T4 $0.55/hr、L4 $0.79/hr；credits 一次性 5（+綁卡 25）
+  image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+  interruptible: true
+  max_checkpoint_bytes: 8000000
+
+colab:
+  enabled: true
+  mode: cli                    # cli=官方 CLI 全自動；notebook=半自動 fallback
+  gpu: T4                      # 免費層通常 T4；L4/G4/H100/A100 需付費額度
+  auth: oauth2                 # oauth2（首次瀏覽器同意）| adc（gcloud ADC，適合 headless）
+  max_checkpoint_bytes: 8000000
+  drive_root: ""               # notebook 模式用：本機 Google Drive 同步資料夾
+  drive_folder: gpu-mcp
+
+local:
+  enabled: true
+  python: ""
+  max_concurrent: 1
+
+failover:
+  heartbeat_timeout_seconds: 900
+  max_attempts: 6
+  retry_same_backend_on_error: 1
+  poll_interval_seconds: 30
+
+quota:
+  enabled: true                # 額度感知排程：提交前查額度、跳過不足的後端
+  cache_ttl_seconds: 300       # 額度查詢快取
+  default_estimated_hours: 1.0 # submit 未給 estimated_hours 時的預估時長
+  safety_margin_hours: 0.25    # 剩餘需 >= 預估 + 此邊際才派送
+  sort_by_reset: true          # 快 reset 的額度先用
+  colab_weekly_budget_hours: 0 # Colab 自訂週預算上限（本地記帳估算）；0=不設
